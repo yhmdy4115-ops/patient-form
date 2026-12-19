@@ -237,6 +237,10 @@ select{appearance:none; -webkit-appearance:none; color:var(--ink);
     <div class="card">
       <h2>الأعراض اللي عندك<small>Symptoms — علّم على اللي موجود منك</small></h2>
       <div id="symptoms"></div>
+      <div class="field" style="margin-top:10px">
+        <label for="symOther">حاجة تانية حاسس بيها ومش في القايمة؟</label>
+        <textarea id="symOther" rows="2" placeholder="اكتبها هنا بكلماتك، وهتنزل في الفقرة اللي هتتبعت للدكتور."></textarea>
+      </div>
     </div>
   </section>
 
@@ -249,7 +253,11 @@ select{appearance:none; -webkit-appearance:none; color:var(--ink);
         <div class="chips cols" id="chronic"></div>
       </div>
       <div class="field">
-        <label for="chronicSince">بقالك قد ايه، وفيه حاجة تانية؟</label>
+        <label for="chronicOther">مرض تاني مش في القايمة؟</label>
+        <textarea id="chronicOther" rows="2" placeholder="اكتب اسم المرض لو مش موجود فوق."></textarea>
+      </div>
+      <div class="field">
+        <label for="chronicSince">بقالك قد ايه؟</label>
         <textarea id="chronicSince" rows="2" placeholder="مثال: الضغط من 6 سنين، ومفيش حاجة تانية."></textarea>
       </div>
     </div>
@@ -390,15 +398,11 @@ select{appearance:none; -webkit-appearance:none; color:var(--ink);
 
   var DOCTOR = '201225220049';
   var SYMPTOMS = [
-    { group:'أعراض عامة', items:['سخونية','تعب وإرهاق','فقدان شهية','أرق وقلة نوم','خسسان وزن','زيادة وزن'] },
-    { group:'قلب وصدر', items:['وجع في الصدر','نهجان / ضيق نفس','خفقان قلب','كحة'] },
-    { group:'جهاز هضمي', items:['وجع في البطن','حموضة / ارتجاع','غثيان','إسهال','إمساك','انتفاخ وغازات'] },
-    { group:'مخ وأعصاب', items:['صداع','دوخة / عدم اتزان','تنميل في الأطراف','نسيان / قلة تركيز'] },
-    { group:'كلى ومسالك بولية', items:['حرقان بول','دخول حمام كتير','وجع جنب / ضهر'] },
-    { group:'عضلات ومفاصل وجلد', items:['وجع مفاصل','وجع ضهر','طفح جلدي','حكة'] }
+    { group:'أعراض عامة', items:['سخونية','تعب وإرهاق','صداع','فقدان شهية'] },
+    { group:'قلب وصدر', items:['نهجان / ضيق نفس','وجع في الصدر','خفقان قلب'] },
+    { group:'جهاز هضمي', items:['وجع في البطن','حموضة / ارتجاع','إسهال'] }
   ];
-  var CHRONIC = ['سكر','ضغط عالي','مرض قلب','ربو / حساسية صدر','غدة درقية','كلى مزمن',
-                 'كبد مزمن','أنيميا','قرحة / ارتجاع','دهون / كوليسترول','جلطة قبل كده'];
+  var CHRONIC = ['ضغط عالي','سكر','مرض قلب','ربو / حساسية صدر','دهون / كوليسترول','كلى مزمن'];
   var SMOKE = ['لا أدخن','أدخن حاليًا','كنت أدخن وبطلت'];
   var ACTIVITY = ['قليل الحركة','حركة متوسطة','نشيط / رياضة'];
 
@@ -568,11 +572,15 @@ select{appearance:none; -webkit-appearance:none; color:var(--ink);
   function summaryLines(){
     var c = val('complaint');
     var syms = checked('symptom');
-    var complaint = c + (syms.length ? (c ? ' | ' : '') + 'الأعراض: ' + syms.join('، ') : '');
+    var bits = [];
+    if (syms.length) bits.push('الأعراض: ' + syms.join('، '));
+    if (val('symOther')) bits.push('أعراض تانية: ' + val('symOther'));
+    var complaint = c + (bits.length ? (c ? ' | ' : '') + bits.join(' | ') : '');
 
     var h = [];
     var ch = checked('chronic');
-    if (noneChronic.checked) h.push('مفيش أمراض مزمنة');
+    if (val('chronicOther')) ch = ch.concat([val('chronicOther')]);
+    if (noneChronic.checked && !val('chronicOther')) h.push('مفيش أمراض مزمنة');
     else if (ch.length) h.push('أمراض مزمنة: ' + ch.join('، '));
     if (val('chronicSince')) h.push('بقاله: ' + val('chronicSince'));
     var tg = [];
@@ -774,7 +782,7 @@ select{appearance:none; -webkit-appearance:none; color:var(--ink);
     if (el) el.addEventListener('input', function(){ el.classList.remove('invalid'); });
     if (el) el.addEventListener('change', function(){ el.classList.remove('invalid'); });
   });
-  ['chronicSince','togDetails','allergy','familyText','smokeWhat','smokeHow','tea','sleep','diet'].forEach(function(id){
+  ['symOther','chronicOther','chronicSince','togDetails','allergy','familyText','smokeWhat','smokeHow','tea','sleep','diet'].forEach(function(id){
     var el = $(id);
     if (el) el.addEventListener('input', updateSummary);
     if (el) el.addEventListener('change', updateSummary);
